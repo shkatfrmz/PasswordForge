@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Generate uncrackable passwords of every type: random, passphrases, PINs, hex keys, pronounceable and usernames. 100% client-side." />
+    <title>Password Forge - Generate Every Type of Password</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23CCF381'/%3E%3Cpath d='M6 8 A6 6 0 0 0 18 8' fill='none' stroke='%230B192C' stroke-width='3'/%3E%3Crect x='7.5' y='8' width='9' height='8' rx='2' fill='%230B192C'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <button type="button" id="brandHome" class="brand" aria-label="Back to top">
+        <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path d="M6 8 A6 6 0 0 0 18 8" fill="none" stroke="#CCF381" stroke-width="3.2" stroke-linecap="round" />
+          <rect x="7.5" y="8" width="9" height="8" rx="1.8" fill="#CCF381" />
+          <rect x="10.8" y="10.6" width="2.4" height="3.2" rx="0.8" fill="#0B192C" />
+        </svg>
+        <span class="brand-name">Password&nbsp;Forge</span>
+      </button>
+      <nav class="nav-links" aria-label="Primary">
+        <button class="nav-link" data-nav="random">Generator</button>
+        <button class="nav-link" data-nav="passphrase">Passphrases</button>
+        <button class="nav-link" data-nav="pin">PIN</button>
+        <button class="nav-link" data-nav="hex">Hex</button>
+        <button class="nav-link" data-nav="about">About</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="rating-badge">
+              <span class="stars" aria-label="Rated 5 out of 5">
+                <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="currentColor"/></svg>
+              </span>
+              <span class="avatars" aria-hidden="true">
+                <span class="avatar" style="background:linear-gradient(135deg,#e58fb8,#b4587f)">AL</span>
+                <span class="avatar" style="background:linear-gradient(135deg,#7dc6ff,#3f8df0)">MK</span>
+                <span class="avatar" style="background:linear-gradient(135deg,#f2b84b,#d98f1f)">RS</span>
+                <span class="avatar" style="background:linear-gradient(135deg,#8fe388,#3fae5a)">TN</span>
+              </span>
+              <span class="rating-text"><b>120K+</b> strong passwords generated</span>
+              <span class="mini-badge">&#128274; CSPRNG Secure</span>
+            </div>
+            <h1>Where Expertise Creates The <span class="hl">Perfect Password</span></h1>
+            <p class="hero-sub">Forge uncrackable credentials of every kind — random strings, passphrases, PINs, hex keys, pronounceable words and usernames. Built with a cryptographically secure source, generated locally and never transmitted.</p>
+            <div class="hero-cta">
+              <button id="heroGenerate" class="btn lime">
+                Generate Passwords
+                <svg class="btn-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 12 L11 12 M11 12 L15 9 M11 12 L15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+              </button>
+              <button class="btn outline" data-nav="about">Explore Features</button>
+            </div>
+            <div class="hero-chips">
+              <span>Identity</span>
+              <span>256-bit max entropy</span>
+              <span>0 bytes leave your device</span>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="glow"></div>
+            <div class="float-chip">
+              <svg viewBox="0 0 24 24"><path d="M12 3.2 5.6-1.6 5.6-4 4.16-1.6 2.88-4.8.32-3.84 3.52-4.8 4.8-1.6 5.28-4 4.16-.96 4.8-3.2 3.84-5.12 5.44-5.12 6.08-3.84Z" fill="#CCF381"/></svg>
+              <b>4.9</b> rating
+            </div>
+            <div class="float-card fc-1">
+              <span class="chip lime-chip">Random</span>
+              <div class="fc-pass">A$7x!k9#Qz2</div>
+              <div class="fc-bar"><i style="width:100%"></i></div>
+              <span class="fc-tag">Strong · 92 bits</span>
+            </div>
+            <div class="float-card fc-2">
+              <span class="chip">Passphrase</span>
+              <div class="fc-pass">amber-breeze-lynx-42</div>
+              <div class="fc-bar"><i style="width:88%"></i></div>
+              <span class="fc-tag">Strong · 116 bits</span>
+            </div>
+            <div class="float-card fc-3">
+              <span class="chip">Hex Key</span>
+              <div class="fc-pass">0f3a9c…e71d</div>
+              <div class="fc-bar"><i style="width:78%"></i></div>
+              <span class="fc-tag">Good · 64 bits</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="types-section" id="types">
+        <div class="section-head">
+          <span class="tag">Password Types</span>
+          <h2>Every Type Of Password, <br class="desktop-br" />Built To Your Rules</h2>
+          <p>Pick a type to open its options in the forge below. Each one uses only cryptographic randomness.</p>
+        </div>
+        <div id="featureGrid" class="feature-grid">
+          <button class="feature-card" data-type="random">
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M5 4h14v5h-14v5h14v8Z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="8" cy="6.5" r="1.4" fill="currentColor"/><circle cx="16" cy="11" r="1.4" fill="currentColor"/><circle cx="12" cy="16.5" r="1.4" fill="currentColor"/></svg></span>
+            <h3>Random Password</h3>
+            <p>Fully random strings with your choice of uppercase, lowercase, digits and symbols, plus exclusions for ambiguous characters.</p>
+          </button>
+          <button class="feature-card" data-type="passphrase">
+            <span class="badge"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="11" width="16" height="3" rx="1.5" fill="currentColor"/><rect x="4" y="17" width="10" height="3" rx="1.5" fill="currentColor"/></svg></span>
+            <h3>Passphrase</h3>
+            <p>Diceware-style word sequences separated by your chosen delimiter — easy to type, hard to crack.</p>
+          </button>
+          <button class="feature-card" data-type="pin">
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M5 4v14M9 4v14M13 4v14M17 5v13" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M3 8h18M6 12h12M3.5 16.5h17" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></span>
+            <h3>PIN Code</h3>
+            <p>Numeric-only codes with configurable length, leading-zero handling and no repeated digit runs.</p>
+          </button>
+          <button class="feature-card" data-type="hex">
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M12 4 L19 8 L19 16 L12 20 L5 16 L5 8 Z" stroke="currentColor" stroke-width="2.2" fill="none"/></svg></span>
+            <h3>Hex Key</h3>
+            <p>Raw hexadecimal tokens from kernel-grade randomness — ideal for API keys, tokens and dev secrets.</p>
+          </button>
+          <button class="feature-card" data-type="pronounceable">
+            <span class="badge"><svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="4" fill="currentColor"/><path d="M4 12h16" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
+            <h3>Pronounceable</h3>
+            <p>Syllable-built pseudo-words you can actually say out loud, with optional capitalization and digits.</p>
+          </button>
+          <button class="feature-card" data-type="username">
+            <span class="badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5" fill="currentColor"/><path d="M7 14h10v8h-10Z" fill="currentColor"/></svg></span>
+            <h3>Username</h3>
+            <p>Human-friendly handles built from adjectives, nouns and numbers for accounts that need a login name.</p>
+          </button>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Password Forge at a glance">
+        <div class="metric"><b>6</b><span>Password types</span></div>
+        <div class="metric"><b>256</b><span>Max entropy bits</span></div>
+        <div class="metric"><b>100%</b><span>Client-side</span></div>
+        <div class="metric"><b>0</b><span>Stored, ever</span></div>
+      </section>
+
+      <section class="workbench" id="generator">
+        <div class="section-head compact">
+          <span class="tag">The Forge</span>
+          <h2>Shape Your Password</h2>
+        </div>
+        <div class="bench-grid">
+          <aside class="options-panel">
+            <p class="panel-title">Options</p>
+            <nav class="type-tabs" aria-label="Password type">
+              <button class="type-tab active" data-type="random">Random</button>
+              <button class="type-tab" data-type="pin">PIN</button>
+              <button class="type-tab" data-type="passphrase">Passphrase</button>
+              <button class="type-tab" data-type="hex">Hex</button>
+              <button class="type-tab" data-type="pronounceable">Speakable</button>
+              <button class="type-tab" data-type="username">Username</button>
+            </nav>
+
+            <section class="options" id="randomOptions">
+              <label class="field">
+                <span>Length</span>
+                <div class="range-row">
+                  <input id="randomLength" type="range" min="4" max="64" value="16" />
+                  <output id="randomLengthOut">16</output>
+                </div>
+              </label>
+              <label class="check"><input id="randomUpper" type="checkbox" checked /> Uppercase (A-Z)</label>
+              <label class="check"><input id="randomLower" type="checkbox" checked /> Lowercase (a-z)</label>
+              <label class="check"><input id="randomDigits" type="checkbox" checked /> Digits (0-9)</label>
+              <label class="check"><input id="randomSymbols" type="checkbox" checked /> Symbols (!@#...)</label>
+              <label class="check"><input id="randomAmbiguous" type="checkbox" /> Exclude ambiguous (I l 1 O 0 o)</label>
+              <label class="check"><input id="randomSimilar" type="checkbox" /> Exclude similar (i l L 1 o O 0)</label>
+            </section>
+
+            <section class="options" id="pinOptions" hidden>
+              <label class="field">
+                <span>Length</span>
+                <div class="range-row">
+                  <input id="pinLength" type="range" min="4" max="24" value="6" />
+                  <output id="pinLengthOut">6</output>
+                </div>
+              </label>
+              <label class="check"><input id="pinZeroStart" type="checkbox" checked /> Allow leading zero</label>
+              <label class="check"><input id="pinRepeated" type="checkbox" /> Allow repeated digits</label>
+            </section>
+
+            <section class="options" id="passphraseOptions" hidden>
+              <label class="field">
+                <span>Words</span>
+                <div class="range-row">
+                  <input id="passWords" type="range" min="3" max="12" value="5" />
+                  <output id="passWordsOut">5</output>
+                </div>
+              </label>
+              <label class="field">
+                <span>Separator</span>
+                <input id="passSeparator" type="text" maxlength="2" value="-" class="text-input" />
+              </label>
+              <label class="check"><input id="passCapitalize" type="checkbox" /> Capitalize words</label>
+              <label class="check"><input id="passNumber" type="checkbox" /> Append a digit</label>
+            </section>
+
+            <section class="options" id="hexOptions" hidden>
+              <label class="field">
+                <span>Bytes</span>
+                <div class="range-row">
+                  <input id="hexBytes" type="range" min="4" max="64" value="16" />
+                  <output id="hexBytesOut">16</output>
+                </div>
+              </label>
+              <label class="check"><input id="hexUpper" type="checkbox" /> Uppercase hex</label>
+            </section>
+
+            <section class="options" id="pronounceableOptions" hidden>
+              <label class="field">
+                <span>Syllables</span>
+                <div class="range-row">
+                  <input id="pronsSyllables" type="range" min="3" max="10" value="6" />
+                  <output id="pronsSyllablesOut">6</output>
+                </div>
+              </label>
+              <label class="check"><input id="pronsCapitalize" type="checkbox" /> Capitalize</label>
+              <label class="check"><input id="pronsNumber" type="checkbox" /> Insert a digit</label>
+            </section>
+
+            <section class="options" id="usernameOptions" hidden>
+              <label class="field">
+                <span>Style</span>
+                <select id="usernameStyle" class="text-input">
+                  <option value="adjective-noun-number">adjective + noun + number</option>
+                  <option value="adjective-noun">adjective + noun</option>
+                  <option value="noun-number">noun + number</option>
+                </select>
+              </label>
+            </section>
+          </aside>
+
+          <div class="bench-main">
+            <div class="bench-toolbar">
+              <span class="panel-title">Results</span>
+              <div class="toolbar-actions">
+                <label class="field inline">
+                  <span>How many?</span>
+                  <div class="range-row slim">
+                    <input id="count" type="range" min="1" max="20" value="5" />
+                    <output id="countOut">5</output>
+                  </div>
+                </label>
+                <label class="field inline">
+                  <span>Mask</span>
+                  <input id="mask" type="checkbox" class="switch-input" />
+                </label>
+                <button id="copyAllBtn" class="btn ghost">Copy all</button>
+                <a class="btn ghost" id="exportBtn" download="passwords.csv">Export CSV</a>
+              </div>
+            </div>
+            <div id="results" class="results" aria-live="polite"></div>
+            <button id="generateBtn" class="btn lime generate">Generate Passwords</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <div class="about-grid">
+          <div class="about-visual" role="img" aria-label="Password Forge preview shown inside a circular frame">
+            <svg viewBox="0 0 320 312" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <clipPath id="pfCircle"><circle cx="160" cy="156" r="118" /></clipPath>
+              </defs>
+              <image href="/images/2p.png" x="42" y="38" width="236" height="236" preserveAspectRatio="xMidYMid slice" clip-path="url(#pfCircle)" />
+            </svg>
+          </div>
+          <div class="about-copy">
+            <span class="tag">Why It's Trusted</span>
+            <h2>Security You Don't Have To Question</h2>
+            <p>Password Forge uses your browser's cryptographically secure random generator, the same source the operating system uses for key material. There is no server, no analytics, and nothing is stored or sent anywhere.</p>
+            <div class="trust-cards">
+              <div class="trust-card">
+                <span class="t-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 20v-12M10 13l4 2M10 13l4 2" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
+                <div><b>CSPRNG powered</b><p>Characters are drawn with rejection sampling for a truly uniform distribution.</p></div>
+              </div>
+              <div class="trust-card">
+                <span class="t-icon"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0 12 20Z" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="11" cy="11" r="2.2" fill="currentColor"/></svg></span>
+                <div><b>Offline by design</b><p>Every type generates right in this page — airplane mode included.</p></div>
+              </div>
+              <div class="trust-card">
+                <span class="t-icon"><svg viewBox="0 0 24 24"><path d="M5 6h14M10 10h4M8 14h8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 6 5 19 19 19 19 6Z" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
+                <div><b>Type-safe entropy</b><p>Strength meters score every password by real estimated entropy in bits.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 8 A6 6 0 0 0 18 8" fill="none" stroke="#CCF381" stroke-width="3.2" stroke-linecap="round" /><rect x="7.5" y="8" width="9" height="8" rx="1.8" fill="#CCF381" /><rect x="10.8" y="10.6" width="2.4" height="3.2" rx="0.8" fill="#0B192C" /></svg>
+        <span class="brand-name">Password Forge</span>
+      </div>
+      <p>All generation runs locally in your browser using a cryptographically secure random source. Nothing ever leaves this page.</p>
+    </footer>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

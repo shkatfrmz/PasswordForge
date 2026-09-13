@@ -1,0 +1,16 @@
+{
+  "name": "password-forge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SPA password generator supporting random, PIN, passphrase, hex, pronounceable and username-style passwords",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "node --check src/*.js && node --check vite.config.js"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

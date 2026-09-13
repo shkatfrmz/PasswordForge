@@ -1,0 +1,323 @@
+import {
+  passwordOptions,
+  generateRandom,
+  generatePin,
+  generatePassphrase,
+  generateHex,
+  generatePronounceable,
+  generateUsername,
+  strengthOf,
+} from './generator.js';
+
+const TYPE_GENERATORS = {
+  random: generateRandom,
+  pin: generatePin,
+  passphrase: generatePassphrase,
+  hex: generateHex,
+  pronounceable: generatePronounceable,
+  username: generateUsername,
+};
+
+const $ = (selector) => document.querySelector(selector);
+
+const state = {
+  type: 'random',
+  count: 5,
+  masked: false,
+  generated: [],
+};
+
+const strengthColors = ['var(--bad)', 'var(--warn)', 'var(--good)', 'var(--strong)'];
+
+const bindRange = (inputId, outputId) => {
+  const input = $(inputId);
+  const output = $(outputId);
+  output.value = input.value;
+  input.addEventListener('input', () => {
+    output.value = input.value;
+  });
+  return input;
+};
+
+const bindCheck = (id) => $(id);
+
+bindRange('#randomLength', '#randomLengthOut');
+bindRange('#pinLength', '#pinLengthOut');
+bindRange('#passWords', '#passWordsOut');
+bindRange('#hexBytes', '#hexBytesOut');
+bindRange('#pronsSyllables', '#pronsSyllablesOut');
+bindRange('#count', '#countOut');
+
+$('#count').addEventListener('input', () => {
+  state.count = Number($('#count').value);
+  state.generated = [];
+  renderResults();
+});
+
+$('#mask').addEventListener('change', () => {
+  state.masked = $('#mask').checked;
+  renderResults();
+});
+
+const collectOptions = (type) => {
+  const base = passwordOptions()[type];
+  if (type === 'random') {
+    return {
+      ...base,
+      length: Number($('#randomLength').value),
+      upper: $('#randomUpper').checked,
+      lower: $('#randomLower').checked,
+      digits: $('#randomDigits').checked,
+      symbols: $('#randomSymbols').checked,
+      excludeAmbiguous: $('#randomAmbiguous').checked,
+      excludeSimilar: $('#randomSimilar').checked,
+    };
+  }
+  if (type === 'pin') {
+    return {
+      ...base,
+      length: Number($('#pinLength').value),
+      allowZeroStart: $('#pinZeroStart').checked,
+      repeated: $('#pinRepeated').checked,
+    };
+  }
+  if (type === 'passphrase') {
+    return {
+      ...base,
+      words: Number($('#passWords').value),
+      separator: $('#passSeparator').value || '-',
+      capitalize: $('#passCapitalize').checked,
+      includeNumber: $('#passNumber').checked,
+    };
+  }
+  if (type === 'hex') {
+    return {
+      ...base,
+      bytes: Number($('#hexBytes').value),
+      uppercase: $('#hexUpper').checked,
+    };
+  }
+  if (type === 'pronounceable') {
+    return {
+      ...base,
+      syllables: Number($('#pronsSyllables').value),
+      capitalize: $('#pronsCapitalize').checked,
+      includeNumber: $('#pronsNumber').checked,
+    };
+  }
+  if (type === 'username') {
+    return {
+      ...base,
+      style: $('#usernameStyle').value,
+    };
+  }
+  return base;
+};
+
+const generate = () => {
+  const type = state.type;
+  const generator = TYPE_GENERATORS[type];
+  const options = collectOptions(type);
+  state.generated = [];
+  for (let i = 0; i < state.count; i += 1) {
+    state.generated.push(generator(options));
+  }
+  renderResults();
+};
+
+const TYPE_LABELS = {
+  random: 'random',
+  pin: 'PIN',
+  passphrase: 'passphrase',
+  hex: 'hex',
+  pronounceable: 'pronounceable',
+  username: 'username',
+};
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+  }
+  showToast('Copied to clipboard');
+};
+
+const showToast = (message) => {
+  const toast = $('#toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+};
+
+const renderResults = () => {
+  const container = $('#results');
+  container.textContent = '';
+  if (state.generated.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Press Generate to create passwords.';
+    container.appendChild(p);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  state.generated.forEach((password, index) => {
+    const strength = strengthOf(password);
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const indexEl = document.createElement('span');
+    indexEl.className = 'card-index';
+    indexEl.textContent = String(index + 1);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const passwordEl = document.createElement('div');
+    passwordEl.className = 'card-password';
+    passwordEl.dataset.masked = String(state.masked);
+    passwordEl.textContent = password;
+
+    const strengthRow = document.createElement('div');
+    strengthRow.className = 'strength';
+
+    const bar = document.createElement('div');
+    bar.className = 'strength-bar';
+    const fill = document.createElement('div');
+    fill.className = 'strength-fill';
+    fill.style.width = `${18 + strength.level * 27}%`;
+    fill.style.background = strengthColors[strength.level];
+    bar.appendChild(fill);
+
+    const label = document.createElement('span');
+    label.className = 'strength-label';
+    label.textContent = strength.label;
+
+    const bits = document.createElement('span');
+    bits.className = 'bits';
+    bits.textContent = `${strength.bits} bits`;
+
+    strengthRow.append(bar, label, bits);
+    body.append(passwordEl, strengthRow);
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'btn mini';
+    copyBtn.textContent = 'Copy';
+    copyBtn.addEventListener('click', () => copyText(password));
+
+    const againBtn = document.createElement('button');
+    againBtn.className = 'btn mini';
+    againBtn.textContent = 'Again';
+    againBtn.addEventListener('click', () => {
+      const generator = TYPE_GENERATORS[state.type];
+      const fresh = generator(collectOptions(state.type));
+      state.generated[index] = fresh;
+      renderResults();
+    });
+
+    actions.append(copyBtn, againBtn);
+    card.append(indexEl, body, actions);
+    fragment.appendChild(card);
+  });
+  container.appendChild(fragment);
+};
+
+const exportCsv = () => {
+  const headers = ['type', 'password', 'bits'];
+  const rows = state.generated.map((password) => [
+    TYPE_LABELS[state.type],
+    password,
+    strengthOf(password).bits,
+  ]);
+  const lines = [headers, ...rows].map((row) => row.map(escapeCsv).join(','));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = $('#exportBtn');
+  link.href = url;
+  link.download = `passwords-${new Date().toISOString().slice(0, 10)}.csv`;
+};
+
+const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
+
+const switchType = (type) => {
+  state.type = type;
+  state.generated = [];
+  document.querySelectorAll('.type-tab').forEach((tab) => {
+    tab.classList.toggle('active', tab.dataset.type === type);
+  });
+  document.querySelectorAll('.feature-card').forEach((card) => {
+    card.classList.toggle('active', card.dataset.type === type);
+  });
+  document.querySelectorAll('.nav-link[data-nav]').forEach((link) => {
+    link.classList.toggle('active', link.dataset.nav === type);
+  });
+  document.querySelectorAll('.options').forEach((section) => {
+    section.hidden = section.id !== `${type}Options`;
+  });
+  renderResults();
+};
+
+const goToType = (type) => {
+  switchType(type);
+  document.querySelector('#generator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+const scrollTo = (selector) => {
+  document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+const init = () => {
+  document.querySelectorAll('.type-tab').forEach((tab) => {
+    tab.addEventListener('click', () => switchType(tab.dataset.type));
+  });
+
+  $('#generateBtn').addEventListener('click', generate);
+  $('#heroGenerate').addEventListener('click', generate);
+
+  $('#brandHome').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.querySelectorAll('.feature-card').forEach((card) => {
+    card.addEventListener('click', () => goToType(card.dataset.type));
+  });
+
+  document.querySelectorAll('.nav-link[data-nav]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (link.dataset.nav === 'about') {
+        scrollTo('#about');
+        return;
+      }
+      goToType(link.dataset.nav);
+    });
+  });
+
+  $('#copyAllBtn').addEventListener('click', async () => {
+    if (state.generated.length === 0) {
+      showToast('Nothing to copy yet');
+      return;
+    }
+    await copyText(state.generated.join('\n'));
+  });
+
+  $('#exportBtn').addEventListener('click', exportCsv);
+
+  $('#passSeparator').addEventListener('change', () => {
+    $('#passSeparator').value = $('#passSeparator').value.slice(0, 2);
+  });
+
+  generate();
+};
+
+init();
