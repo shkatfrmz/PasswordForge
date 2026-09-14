@@ -277,13 +277,18 @@ const scrollTo = (selector) => {
   document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
+const generateAndScroll = () => {
+  generate();
+  scrollTo('#generator');
+};
+
 const init = () => {
   document.querySelectorAll('.type-tab').forEach((tab) => {
     tab.addEventListener('click', () => switchType(tab.dataset.type));
   });
 
-  $('#generateBtn').addEventListener('click', generate);
-  $('#heroGenerate').addEventListener('click', generate);
+  $('#generateBtn').addEventListener('click', generateAndScroll);
+  $('#heroGenerate').addEventListener('click', generateAndScroll);
 
   $('#brandHome').addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -293,7 +298,7 @@ const init = () => {
     card.addEventListener('click', () => goToType(card.dataset.type));
   });
 
-  document.querySelectorAll('.nav-link[data-nav]').forEach((link) => {
+  document.querySelectorAll('[data-nav]').forEach((link) => {
     link.addEventListener('click', () => {
       if (link.dataset.nav === 'about') {
         scrollTo('#about');
