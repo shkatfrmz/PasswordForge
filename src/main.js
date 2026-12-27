@@ -265,6 +265,9 @@ const switchType = (type) => {
   document.querySelectorAll('.options').forEach((section) => {
     section.hidden = section.id !== `${type}Options`;
   });
+  const tabs = document.querySelector('.type-tabs');
+  const active = tabs.querySelector('.active');
+  tabs.scrollTo({ left: active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
   renderResults();
 };
 
@@ -277,12 +280,45 @@ const scrollTo = (selector) => {
   document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
+const isPhone = window.matchMedia('(max-width: 760px)');
+
 const generateAndScroll = () => {
   generate();
-  scrollTo('#generator');
+  // On a phone the options sit above the results, so go straight to the results.
+  scrollTo(isPhone.matches ? '#benchMain' : '#generator');
+};
+
+const setupMenu = () => {
+  const header = document.querySelector('.navbar');
+  const toggle = $('#menuToggle');
+  const setOpen = (open) => {
+    header.classList.toggle('menu-is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (event) => {
+    if (!toggle.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+};
+
+// Keeps the Generate button within thumb reach while the forge is on screen.
+const setupStickyGenerate = () => {
+  new IntersectionObserver(
+    ([entry]) => document.body.classList.toggle('forge-in-view', entry.isIntersecting),
+    { rootMargin: '-35% 0px -35% 0px' },
+  ).observe($('#generator'));
 };
 
 const init = () => {
+  setupMenu();
+  setupStickyGenerate();
+
   document.querySelectorAll('.type-tab').forEach((tab) => {
     tab.addEventListener('click', () => switchType(tab.dataset.type));
   });

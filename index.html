@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b192c" />
     <meta name="description" content="Generate uncrackable passwords of every type: random, passphrases, PINs, hex keys, pronounceable and usernames. 100% client-side." />
     <title>Password Forge - Generate Every Type of Password</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23CCF381'/%3E%3Cpath d='M6 8 A6 6 0 0 0 18 8' fill='none' stroke='%230B192C' stroke-width='3'/%3E%3Crect x='7.5' y='8' width='9' height='8' rx='2' fill='%230B192C'/%3E%3C/svg%3E" />
@@ -21,7 +22,10 @@
         </svg>
         <span class="brand-name">Password&nbsp;Forge</span>
       </button>
-      <nav class="nav-links" aria-label="Primary">
+      <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu-open" d="M4 7h16M4 12h16M4 17h16" /><path class="menu-close" d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <nav class="nav-links" id="primaryNav" aria-label="Primary">
         <button class="nav-link" data-nav="random">Generator</button>
         <button class="nav-link" data-nav="passphrase">Passphrases</button>
         <button class="nav-link" data-nav="pin">PIN</button>
@@ -56,7 +60,7 @@
             <div class="hero-cta">
               <button id="heroGenerate" class="btn lime">
                 Generate Passwords
-                <svg class="btn-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 12 L11 12 M11 12 L15 9 M11 12 L15 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+                <svg class="btn-arrow" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 12 H19 M13 6 L19 12 L13 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
               </button>
               <button class="btn outline" data-nav="about">Explore Features</button>
             </div>
@@ -238,7 +242,7 @@
             </section>
           </aside>
 
-          <div class="bench-main">
+          <div class="bench-main" id="benchMain">
             <div class="bench-toolbar">
               <span class="panel-title">Results</span>
               <div class="toolbar-actions">
