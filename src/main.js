@@ -134,9 +134,11 @@ const TYPE_LABELS = {
   username: 'username',
 };
 
+// Tells whether the text really reached the clipboard.
 const copyText = async (text) => {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const el = document.createElement('textarea');
     el.value = text;
@@ -144,10 +146,39 @@ const copyText = async (text) => {
     el.style.opacity = '0';
     document.body.appendChild(el);
     el.select();
-    document.execCommand('copy');
+    const copied = document.execCommand('copy');
     document.body.removeChild(el);
+    return copied;
   }
-  showToast('Copied to clipboard');
+};
+
+const COPY_FAILED = "Couldn't copy. Select the password and copy it yourself.";
+
+// Holds the card that was just copied, so a double click can't copy the
+// replacement over the password the person wanted.
+let justCopied = -1;
+
+const copyAndReplace = async (index) => {
+  const list = state.generated;
+  const password = list[index];
+  if (!(await copyText(password))) {
+    showToast(COPY_FAILED);
+    return;
+  }
+  // Leave things alone if the results changed while copying.
+  if (state.generated !== list || list[index] !== password) return;
+  list[index] = TYPE_GENERATORS[state.type](collectOptions(state.type));
+  justCopied = index;
+  renderResults();
+  document.querySelectorAll('#results .copy-btn')[index]?.focus({ preventScroll: true });
+  showToast('Copied. A new password has taken its place.');
+  clearTimeout(copyAndReplace.timer);
+  copyAndReplace.timer = setTimeout(() => {
+    justCopied = -1;
+    document.querySelectorAll('#results .copy-btn').forEach((button) => {
+      button.textContent = 'Copy';
+    });
+  }, 1500);
 };
 
 const showToast = (message) => {
@@ -155,7 +186,7 @@ const showToast = (message) => {
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+  showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
 };
 
 const renderResults = () => {
@@ -212,9 +243,11 @@ const renderResults = () => {
     actions.className = 'card-actions';
 
     const copyBtn = document.createElement('button');
-    copyBtn.className = 'btn mini';
-    copyBtn.textContent = 'Copy';
-    copyBtn.addEventListener('click', () => copyText(password));
+    copyBtn.className = 'btn mini copy-btn';
+    copyBtn.textContent = index === justCopied ? 'Copied' : 'Copy';
+    copyBtn.addEventListener('click', () => {
+      if (index !== justCopied) copyAndReplace(index);
+    });
 
     const againBtn = document.createElement('button');
     againBtn.className = 'btn mini';
@@ -344,12 +377,24 @@ const init = () => {
     });
   });
 
-  $('#copyAllBtn').addEventListener('click', async () => {
+  const copyAllBtn = $('#copyAllBtn');
+  copyAllBtn.addEventListener('click', async () => {
     if (state.generated.length === 0) {
       showToast('Nothing to copy yet');
       return;
     }
-    await copyText(state.generated.join('\n'));
+    const list = state.generated;
+    if (!(await copyText(list.join('\n')))) {
+      showToast(COPY_FAILED);
+      return;
+    }
+    if (state.generated !== list) return;
+    generate();
+    copyAllBtn.disabled = true;
+    setTimeout(() => {
+      copyAllBtn.disabled = false;
+    }, 1500);
+    showToast('Copied. New passwords have taken their place.');
   });
 
   $('#exportBtn').addEventListener('click', exportCsv);
