@@ -6,8 +6,11 @@ A single-page password generator that runs entirely in your browser. Six passwor
 
 - **6 password types** — random, PIN, passphrase, hex, pronounceable, and username-style
 - **Cryptographically secure** — every character comes from the OS CSPRNG (`crypto.getRandomValues`)
-- **Local-only** — passwords are generated, scored, and displayed on your device; no network calls, no history, no clipboard persistence
-- **Live entropy scoring** — each result shows estimated entropy (bits) and a Weak / Fair / Good / Strong rating
+- **Local-only** — passwords are generated, scored, and displayed on your device; no network calls, no history
+- **Honest strength scoring** — each result shows its real entropy (bits) and a Weak / Fair / Good / Strong rating
+- **Password checker** — estimates the strength of a password you already use, in the browser
+- **Clipboard timer** — clears a copied password after 60 seconds while you stay on the page
+- **Hides when you are away** — after a minute without activity, or when you switch tabs
 - **Batch generation** — generate 1–20 at once, copy the list, or export to CSV
 - **Masking** — hide generated values behind a toggle
 - **Style toolkit** — excludes ambiguous/similar characters, custom separators, capitalization, and more
@@ -25,7 +28,7 @@ A single-page password generator that runs entirely in your browser. Six passwor
 
 ## Strength scoring
 
-Estimated entropy is `length × log₂(pool size)` where the pool is derived from the character classes actually present in the result:
+Strength is worked out from how a password was made, assuming the attacker knows the method. A six-word passphrase from a 7,772-word list scores `6 × log₂(7772)` ≈ 77 bits, however many letters it has. Usernames aren't scored.
 
 | Entropy (bits) | Rating |
 |---------------|--------|
@@ -34,12 +37,13 @@ Estimated entropy is `length × log₂(pool size)` where the pool is derived fro
 | 60–95   | Good   |
 | ≥ 96    | Strong |
 
-A 16-character random password with symbols scores ~104 bits and rates **Strong**.
+A 16-character random password with symbols scores ~102 bits and rates **Strong**.
 
 ## Tech stack
 
 - **Vite 5** — dev server and build tooling
-- **Vanilla JS + CSS** — no framework, no runtime dependencies
+- **Vanilla JS + CSS** — no framework
+- **zxcvbn** — finds words and patterns for the checker, loaded only when it is used
 - **Node.js** — only for build/test tooling (Node `>=18` recommended)
 
 ## Getting started
@@ -69,6 +73,8 @@ npm run lint
 ├── vite.config.js        # Vite config (allowedHosts for preview domains)
 ├── src/
 │   ├── generator.js      # All password logic: CSPRNG, 6 generators, entropy/strength
+│   ├── words.js          # Passphrase words
+│   ├── check.js          # Password checker
 │   ├── main.js           # UI wiring: tabs, options, generate, copy, CSV export
 │   └── style.css         # Dark navy/teal design system
 └── public/
@@ -81,7 +87,7 @@ npm run lint
 
 - `passwordOptions()` — per-type defaults used as the UI's initial state
 - `generate*()` functions — one per password type, all backed by `randomUint()` which uses rejection sampling over `crypto.getRandomValues` for uniform, unbiased output
-- `entropyBits()` / `strengthOf()` — estimate strength from character classes and length
+- `bitsFor()` / `rate()` — work out strength from the type and its options
 - `types` map — lets the UI dispatch any type by name
 
 `src/main.js` keeps the page stateless: it reads the active options panel, calls the core, and renders results. Because the core has no DOM dependencies, it can be tested in plain Node (`node --check` is wired into `npm run lint`, and the generators are runnable standalone).
@@ -92,6 +98,10 @@ npm run lint
 - Excluded-character options reduce the character pool, which lowers entropy; use them for human-readability, not for security-critical keys.
 - Passwords exist only in page memory. Refresh or leave and they are gone.
 - This tool is for generating credentials, not for storing them. Use a dedicated password manager for storage.
+
+## Credits
+
+Passphrase words: [EFF large word list](https://www.eff.org/dice), [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/), without its four hyphenated words.
 
 ## License
 

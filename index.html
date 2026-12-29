@@ -30,6 +30,7 @@
         <button class="nav-link" data-nav="passphrase">Passphrases</button>
         <button class="nav-link" data-nav="pin">PIN</button>
         <button class="nav-link" data-nav="hex">Hex</button>
+        <button class="nav-link" data-nav="check">Check</button>
         <button class="nav-link" data-nav="about">About</button>
       </nav>
     </header>
@@ -80,19 +81,19 @@
             <div class="float-card fc-1">
               <span class="chip lime-chip">Random</span>
               <div class="fc-pass">A$7x!k9#Qz2</div>
-              <div class="fc-bar"><i style="width:100%"></i></div>
-              <span class="fc-tag">Strong · 92 bits</span>
+              <div class="fc-bar"><i style="width:72%"></i></div>
+              <span class="fc-tag">Good · 70 bits</span>
             </div>
             <div class="float-card fc-2">
               <span class="chip">Passphrase</span>
-              <div class="fc-pass">amber-breeze-lynx-42</div>
-              <div class="fc-bar"><i style="width:88%"></i></div>
-              <span class="fc-tag">Strong · 116 bits</span>
+              <div class="fc-pass">amber-breeze-…-lynx</div>
+              <div class="fc-bar"><i style="width:76%"></i></div>
+              <span class="fc-tag">Good · 77 bits</span>
             </div>
             <div class="float-card fc-3">
               <span class="chip">Hex Key</span>
               <div class="fc-pass">0f3a9c…e71d</div>
-              <div class="fc-bar"><i style="width:78%"></i></div>
+              <div class="fc-bar"><i style="width:68%"></i></div>
               <span class="fc-tag">Good · 64 bits</span>
             </div>
           </div>
@@ -195,8 +196,8 @@
               <label class="field">
                 <span>Words</span>
                 <div class="range-row">
-                  <input id="passWords" type="range" min="3" max="12" value="5" />
-                  <output id="passWordsOut">5</output>
+                  <input id="passWords" type="range" min="3" max="12" value="6" />
+                  <output id="passWordsOut">6</output>
                 </div>
               </label>
               <label class="field">
@@ -261,9 +262,34 @@
                 <a class="btn ghost" id="exportBtn" download="passwords.csv">Export CSV</a>
               </div>
             </div>
+            <div id="clipboardBar" class="notice" hidden>
+              <p id="clipboardText"></p>
+              <div class="notice-actions">
+                <button type="button" id="clipboardClear" class="btn mini">Clear now</button>
+                <button type="button" id="clipboardKeep" class="btn mini">Keep it</button>
+              </div>
+            </div>
+            <div id="awayBar" class="notice" hidden>
+              <p>Your passwords were hidden while you were away.</p>
+              <button type="button" id="awayShow" class="btn mini">Show them</button>
+            </div>
             <div id="results" class="results" aria-live="polite"></div>
             <button id="generateBtn" class="btn lime generate">Generate Passwords</button>
           </div>
+        </div>
+      </section>
+
+      <section class="checker" id="check">
+        <div class="section-head compact">
+          <span class="tag">Check</span>
+          <h2>How Strong Is Yours?</h2>
+        </div>
+        <div class="checker-panel">
+          <label class="checker-label" for="checkInput">Type a password you already use</label>
+          <input id="checkInput" class="text-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" aria-describedby="checkPrivacy" />
+          <label class="check"><input id="checkShow" type="checkbox" /> Show what I type</label>
+          <p id="checkPrivacy" class="checker-note">It’s checked inside your browser and never sent or saved.</p>
+          <div id="checkResult" class="checker-result" role="status"></div>
         </div>
       </section>
 
@@ -292,7 +318,7 @@
               </div>
               <div class="trust-card">
                 <span class="t-icon"><svg viewBox="0 0 24 24"><path d="M5 6h14M10 10h4M8 14h8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 6 5 19 19 19 19 6Z" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
-                <div><b>Type-safe entropy</b><p>Strength meters score every password by real estimated entropy in bits.</p></div>
+                <div><b>Type-safe entropy</b><p>Strength is worked out from how each password was made, not how long it looks.</p></div>
               </div>
             </div>
           </div>
@@ -306,6 +332,7 @@
         <span class="brand-name">Password Forge</span>
       </div>
       <p>All generation runs locally in your browser using a cryptographically secure random source. Nothing ever leaves this page.</p>
+      <p>Passphrase words are from the <a href="https://www.eff.org/dice" target="_blank" rel="noreferrer">EFF word list</a>, licensed under <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noreferrer">CC BY 3.0</a>.</p>
     </footer>
 
     <div id="toast" class="toast" role="status"></div>

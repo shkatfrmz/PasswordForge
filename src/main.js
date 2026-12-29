@@ -6,7 +6,8 @@ import {
   generateHex,
   generatePronounceable,
   generateUsername,
-  strengthOf,
+  bitsFor,
+  rate,
 } from './generator.js';
 
 const TYPE_GENERATORS = {
@@ -24,6 +25,7 @@ const state = {
   type: 'random',
   count: 5,
   masked: false,
+  away: false,
   generated: [],
 };
 
@@ -114,13 +116,18 @@ const collectOptions = (type) => {
   return base;
 };
 
+// Each result keeps the strength of the options it was made with.
+const make = (type) => {
+  const options = collectOptions(type);
+  return { value: TYPE_GENERATORS[type](options), bits: bitsFor(type, options) };
+};
+
 const generate = () => {
   const type = state.type;
-  const generator = TYPE_GENERATORS[type];
-  const options = collectOptions(type);
   state.generated = [];
+  state.away = false;
   for (let i = 0; i < state.count; i += 1) {
-    state.generated.push(generator(options));
+    state.generated.push(make(type));
   }
   renderResults();
 };
@@ -154,24 +161,191 @@ const copyText = async (text) => {
 
 const COPY_FAILED = "Couldn't copy. Select the password and copy it yourself.";
 
+const CLEAR_AFTER = 60;
+const clipboard = { left: 0, timer: 0 };
+
+const showClipboardBar = (message) => {
+  $('#clipboardText').textContent = message;
+  $('#clipboardBar').hidden = false;
+};
+
+const forgetClipboard = () => {
+  clearInterval(clipboard.timer);
+  $('#clipboardBar').hidden = true;
+};
+
+const clearClipboard = async () => {
+  clearInterval(clipboard.timer);
+  try {
+    await navigator.clipboard.writeText('');
+    forgetClipboard();
+    showToast('Clipboard cleared');
+  } catch {
+    showClipboardBar("Your browser didn't let us clear the clipboard. Copy something else to replace it.");
+  }
+};
+
+// The page can't see whether something else was copied in another window, so
+// once the person leaves, only they decide whether to clear it.
+const stopClipboardTimer = () => {
+  if ($('#clipboardBar').hidden) return;
+  clearInterval(clipboard.timer);
+  showClipboardBar('Your password may still be on the clipboard.');
+};
+
+const startClipboardTimer = (type) => {
+  forgetClipboard();
+  if (type === 'username') return;
+  clipboard.left = CLEAR_AFTER;
+  const tick = () => showClipboardBar(`Paste it now. The clipboard clears in ${clipboard.left} seconds.`);
+  tick();
+  clipboard.timer = setInterval(() => {
+    clipboard.left -= 1;
+    if (clipboard.left > 0) tick();
+    else clearClipboard();
+  }, 1000);
+};
+
+const AWAY_AFTER = 60_000;
+
+const hideForAway = () => {
+  if (state.generated.length > 0 && !state.away) {
+    state.away = true;
+    renderResults();
+  }
+  setCheckVisible(false);
+};
+
+const setupAway = () => {
+  let timer;
+  const restart = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      hideForAway();
+      clearCheck();
+    }, AWAY_AFTER);
+  };
+  ['pointerdown', 'pointermove', 'keydown', 'scroll', 'input'].forEach((name) => {
+    window.addEventListener(name, restart, { passive: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hideForAway();
+  });
+  window.addEventListener('blur', stopClipboardTimer);
+  restart();
+  $('#awayShow').addEventListener('click', () => {
+    state.away = false;
+    renderResults();
+  });
+  $('#clipboardClear').addEventListener('click', clearClipboard);
+  $('#clipboardKeep').addEventListener('click', forgetClipboard);
+};
+
+let checkRun = 0;
+
+const setCheckVisible = (visible) => {
+  $('#checkInput').type = visible ? 'text' : 'password';
+  $('#checkShow').checked = visible;
+};
+
+const clearCheck = () => {
+  checkRun += 1;
+  $('#checkInput').value = '';
+  $('#checkResult').textContent = '';
+};
+
+const strengthRow = (strength) => {
+  const row = document.createElement('div');
+  row.className = 'strength';
+  const bar = document.createElement('div');
+  bar.className = 'strength-bar';
+  const fill = document.createElement('div');
+  fill.className = 'strength-fill';
+  fill.style.width = `${18 + strength.level * 27}%`;
+  fill.style.background = strengthColors[strength.level];
+  bar.appendChild(fill);
+  const label = document.createElement('span');
+  label.className = 'strength-label';
+  label.textContent = strength.label;
+  const bits = document.createElement('span');
+  bits.className = 'bits';
+  bits.textContent = `${strength.bits} bits`;
+  row.append(bar, label, bits);
+  return row;
+};
+
+const VERDICTS = [
+  'Change it as soon as you can.',
+  'A determined attacker could guess this. Pick a longer one.',
+  'Good enough for most accounts.',
+  'Very hard to guess.',
+];
+
+const runCheck = async () => {
+  checkRun += 1;
+  const run = checkRun;
+  const password = $('#checkInput').value;
+  const result = $('#checkResult');
+  if (!password) {
+    result.textContent = '';
+    return;
+  }
+  let checkPassword;
+  try {
+    // Loaded on first use, because its lists of common passwords are large.
+    ({ checkPassword } = await import('./check.js'));
+  } catch {
+    if (run === checkRun) result.textContent = "The checker couldn't load. Check your connection and try again.";
+    return;
+  }
+  if (run !== checkRun) return;
+  const { bits, reasons } = checkPassword(password);
+  const strength = rate(bits);
+  const verdict = document.createElement('p');
+  verdict.className = 'checker-verdict';
+  verdict.textContent = VERDICTS[strength.level];
+  const list = document.createElement('ul');
+  // Good passwords don't need a list of small faults.
+  (strength.level < 2 ? reasons : []).forEach((reason) => {
+    const item = document.createElement('li');
+    item.textContent = reason;
+    list.appendChild(item);
+  });
+  const advice = document.createElement('p');
+  advice.className = 'checker-note';
+  advice.textContent = 'This is an estimate. Any password is unsafe if you use it on more than one site or it has leaked.';
+  result.replaceChildren(strengthRow(strength), verdict, ...(list.children.length ? [list] : []), advice);
+};
+
+const setupCheck = () => {
+  let timer;
+  $('#checkInput').addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(runCheck, 200);
+  });
+  $('#checkShow').addEventListener('change', () => setCheckVisible($('#checkShow').checked));
+};
+
 // Holds the card that was just copied, so a double click can't copy the
 // replacement over the password the person wanted.
 let justCopied = -1;
 
 const copyAndReplace = async (index) => {
   const list = state.generated;
-  const password = list[index];
-  if (!(await copyText(password))) {
+  const item = list[index];
+  const { type } = state;
+  if (!(await copyText(item.value))) {
     showToast(COPY_FAILED);
     return;
   }
+  startClipboardTimer(type);
   // Leave things alone if the results changed while copying.
-  if (state.generated !== list || list[index] !== password) return;
-  list[index] = TYPE_GENERATORS[state.type](collectOptions(state.type));
+  if (state.generated !== list || list[index] !== item) return;
+  list[index] = make(type);
   justCopied = index;
   renderResults();
   document.querySelectorAll('#results .copy-btn')[index]?.focus({ preventScroll: true });
-  showToast('Copied. A new password has taken its place.');
+  showToast(`Copied. A new ${type === 'username' ? 'username' : 'password'} has taken its place.`);
   clearTimeout(copyAndReplace.timer);
   copyAndReplace.timer = setTimeout(() => {
     justCopied = -1;
@@ -192,6 +366,8 @@ const showToast = (message) => {
 const renderResults = () => {
   const container = $('#results');
   container.textContent = '';
+  const hidden = state.masked || state.away;
+  $('#awayBar').hidden = !state.away || state.generated.length === 0;
   if (state.generated.length === 0) {
     const p = document.createElement('p');
     p.className = 'empty';
@@ -200,8 +376,7 @@ const renderResults = () => {
     return;
   }
   const fragment = document.createDocumentFragment();
-  state.generated.forEach((password, index) => {
-    const strength = strengthOf(password);
+  state.generated.forEach(({ value, bits }, index) => {
     const card = document.createElement('div');
     card.className = 'card';
 
@@ -214,30 +389,19 @@ const renderResults = () => {
 
     const passwordEl = document.createElement('div');
     passwordEl.className = 'card-password';
-    passwordEl.dataset.masked = String(state.masked);
-    passwordEl.textContent = password;
+    // Dots instead of the text, and always as many, so the length stays private too.
+    passwordEl.textContent = hidden ? '•'.repeat(12) : value;
+    if (hidden) passwordEl.setAttribute('aria-label', 'Hidden');
 
-    const strengthRow = document.createElement('div');
-    strengthRow.className = 'strength';
-
-    const bar = document.createElement('div');
-    bar.className = 'strength-bar';
-    const fill = document.createElement('div');
-    fill.className = 'strength-fill';
-    fill.style.width = `${18 + strength.level * 27}%`;
-    fill.style.background = strengthColors[strength.level];
-    bar.appendChild(fill);
-
-    const label = document.createElement('span');
-    label.className = 'strength-label';
-    label.textContent = strength.label;
-
-    const bits = document.createElement('span');
-    bits.className = 'bits';
-    bits.textContent = `${strength.bits} bits`;
-
-    strengthRow.append(bar, label, bits);
-    body.append(passwordEl, strengthRow);
+    let detail;
+    if (bits === null) {
+      detail = document.createElement('span');
+      detail.className = 'bits';
+      detail.textContent = 'A username is public, so don’t use it as a password.';
+    } else {
+      detail = strengthRow(rate(bits));
+    }
+    body.append(passwordEl, detail);
 
     const actions = document.createElement('div');
     actions.className = 'card-actions';
@@ -253,9 +417,7 @@ const renderResults = () => {
     againBtn.className = 'btn mini';
     againBtn.textContent = 'Again';
     againBtn.addEventListener('click', () => {
-      const generator = TYPE_GENERATORS[state.type];
-      const fresh = generator(collectOptions(state.type));
-      state.generated[index] = fresh;
+      state.generated[index] = make(state.type);
       renderResults();
     });
 
@@ -268,10 +430,10 @@ const renderResults = () => {
 
 const exportCsv = () => {
   const headers = ['type', 'password', 'bits'];
-  const rows = state.generated.map((password) => [
+  const rows = state.generated.map(({ value, bits }) => [
     TYPE_LABELS[state.type],
-    password,
-    strengthOf(password).bits,
+    value,
+    bits === null ? '' : Math.floor(bits),
   ]);
   const lines = [headers, ...rows].map((row) => row.map(escapeCsv).join(','));
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -351,6 +513,8 @@ const setupStickyGenerate = () => {
 const init = () => {
   setupMenu();
   setupStickyGenerate();
+  setupAway();
+  setupCheck();
 
   document.querySelectorAll('.type-tab').forEach((tab) => {
     tab.addEventListener('click', () => switchType(tab.dataset.type));
@@ -369,8 +533,8 @@ const init = () => {
 
   document.querySelectorAll('[data-nav]').forEach((link) => {
     link.addEventListener('click', () => {
-      if (link.dataset.nav === 'about') {
-        scrollTo('#about');
+      if (link.dataset.nav === 'about' || link.dataset.nav === 'check') {
+        scrollTo(`#${link.dataset.nav}`);
         return;
       }
       goToType(link.dataset.nav);
@@ -384,10 +548,11 @@ const init = () => {
       return;
     }
     const list = state.generated;
-    if (!(await copyText(list.join('\n')))) {
+    if (!(await copyText(list.map((item) => item.value).join('\n')))) {
       showToast(COPY_FAILED);
       return;
     }
+    startClipboardTimer(state.type);
     if (state.generated !== list) return;
     generate();
     copyAllBtn.disabled = true;
