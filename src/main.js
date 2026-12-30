@@ -367,7 +367,8 @@ const renderResults = () => {
   const container = $('#results');
   container.textContent = '';
   const hidden = state.masked || state.away;
-  $('#awayBar').hidden = !state.away || state.generated.length === 0;
+  // With Mask on they stay hidden anyway, so there is nothing to show again.
+  $('#awayBar').hidden = !state.away || state.masked || state.generated.length === 0;
   if (state.generated.length === 0) {
     const p = document.createElement('p');
     p.className = 'empty';

@@ -740,11 +740,17 @@ select {
 }
 
 .range-row.slim {
-  width: 120px;
+  width: 170px;
 }
 
+.range-row.slim output {
+  min-width: 24px;
+}
+
+/* Without min-width a slider keeps its default size and pushes the number out. */
 .range-row input[type='range'] {
   flex: 1;
+  min-width: 0;
   accent-color: var(--accent);
 }
 
@@ -802,7 +808,7 @@ select {
 
 .toolbar-actions {
   display: flex;
-  gap: 14px;
+  gap: 14px 22px;
   align-items: center;
   margin-left: auto;
   flex-wrap: wrap;
